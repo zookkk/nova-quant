@@ -1,0 +1,383 @@
+/* ============================================
+   Quant Platform - Bento Grid Layout
+   Glassmorphism Light Theme
+   ============================================ */
+
+.app {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ============================================
+   Top Bar
+   ============================================ */
+.app-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--space-5);
+  height: var(--header-height);
+  min-height: var(--header-height);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border-bottom: var(--glass-border);
+  z-index: var(--z-sticky);
+}
+
+.topbar-left {
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.topbar-search {
+  max-width: 320px;
+  width: 100%;
+}
+
+.topbar-center {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.date-range {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+}
+
+.topbar-right {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-4);
+}
+
+/* Mode Toggle */
+.mode-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--glass-bg);
+  border: var(--glass-border-light);
+  border-radius: var(--radius-full);
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+}
+
+.mode-toggle .mode-label {
+  font-weight: var(--font-medium);
+}
+
+.mode-toggle .mode-indicator {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+/* Selected Stock Badge */
+.selected-stock {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--glass-bg);
+  border: var(--glass-border);
+  border-radius: var(--radius-md);
+}
+
+.stock-code {
+  font-weight: var(--font-bold);
+  color: var(--color-text-primary);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.stock-exchange {
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+  background: var(--glass-bg-hover);
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-weight: var(--font-medium);
+}
+
+.stock-name {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+
+/* Timeframe Selector */
+.timeframe-selector {
+  display: flex;
+  gap: 2px;
+  background: var(--glass-bg);
+  padding: 3px;
+  border-radius: var(--radius-lg);
+  border: var(--glass-border-light);
+}
+
+.tf-btn {
+  padding: var(--space-1) var(--space-3);
+  border: none;
+  background: transparent;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-size: var(--text-xs);
+  font-family: var(--font-mono);
+  color: var(--color-text-secondary);
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+}
+
+.tf-btn:hover {
+  color: var(--color-text-primary);
+  background: var(--glass-bg-hover);
+}
+
+.tf-btn.active {
+  background: var(--glass-bg-active);
+  color: var(--color-primary);
+  font-weight: var(--font-semibold);
+}
+
+/* ============================================
+   Main Layout
+   ============================================ */
+.app-layout {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+.app-content {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ============================================
+   Bento Grid Tiles - Common Styles
+   ============================================ */
+.tile-title {
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  color: var(--color-text-primary);
+  margin: 0;
+}
+
+.tile-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: var(--glass-border-light);
+  flex-shrink: 0;
+}
+
+.tile-badge {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  background: var(--glass-bg);
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+}
+
+.tile-body-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-2);
+}
+
+.tile-body-compact {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-2);
+}
+
+.tile-body-compact .data-table th,
+.tile-body-compact .data-table td {
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--text-xs);
+}
+
+/* Chart Tile */
+.tile-chart {
+  display: flex;
+  flex-direction: column;
+}
+
+.tile-chart-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: var(--glass-border-light);
+  flex-shrink: 0;
+}
+
+.tile-chart-body {
+  flex: 1;
+  overflow: hidden;
+  padding: var(--space-3);
+}
+
+/* Watchlist Tile */
+.tile-watchlist {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Loading / Error / Empty States */
+.loading-state,
+.error-state,
+.empty-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-height: 200px;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.error-state {
+  color: var(--color-error);
+}
+
+.empty-state p {
+  color: var(--color-text-secondary);
+}
+
+/* ============================================
+   Status Bar
+   ============================================ */
+.app-statusbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--space-5);
+  height: var(--status-bar-height);
+  min-height: var(--status-bar-height);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border-top: var(--glass-border);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  z-index: var(--z-sticky);
+}
+
+.status-left,
+.status-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.status-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.status-dot.connected {
+  background: var(--color-success);
+  box-shadow: 0 0 6px rgba(34, 197, 94, 0.4);
+}
+
+.status-dot.disconnected {
+  background: var(--color-error);
+}
+
+.status-dot.market-open {
+  background: var(--color-success);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+.status-dot.market-closed {
+  background: var(--color-text-muted);
+}
+
+/* ============================================
+   Expanded Content
+   ============================================ */
+.expanded-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* ============================================
+   Responsive
+   ============================================ */
+@media (max-width: 1024px) {
+  .topbar-search {
+    max-width: 240px;
+  }
+
+  .date-range {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .app-topbar {
+    padding: 0 var(--space-3);
+    height: auto;
+    min-height: auto;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding-top: var(--space-2);
+    padding-bottom: var(--space-2);
+  }
+
+  .topbar-left {
+    order: 1;
+    width: 100%;
+  }
+
+  .topbar-search {
+    max-width: none;
+  }
+
+  .topbar-center {
+    order: 2;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .topbar-right {
+    order: 3;
+    flex: unset;
+    gap: var(--space-2);
+  }
+
+  .mode-toggle .mode-label {
+    display: none;
+  }
+
+  .stock-name {
+    display: none;
+  }
+
+  .app-statusbar {
+    display: none;
+  }
+}
