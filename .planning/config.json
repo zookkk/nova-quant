@@ -1,0 +1,16 @@
+{
+  "profile": "balanced",
+  "milestone_prefix": "v1",
+  "auto_commit": true,
+  "workspaces": false,
+  "ui_framework": "ECharts",
+  "backend_framework": "FastAPI",
+  "database": "TimescaleDB",
+  "backtest_engine": "Vn.py",
+  "data_sources": ["Tushare Pro", "AKShare"],
+  "broker_integration": "Vn.py + EasyQuant",
+  "target_market": "A-share (Chinese stocks)",
+  "user_persona": "Professional quantitative researcher",
+  "team_size": "1-2 people",
+  "timeline": "3 months MVP"
+}

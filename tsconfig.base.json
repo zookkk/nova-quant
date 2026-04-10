@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "useDefineForClassFields": true,
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "skipLibCheck": true,
+    "baseUrl": ".",
+    "paths": {
+      "@quant/shared-types": ["packages/shared-types/src"],
+      "@quant/shared-utils": ["packages/shared-utils/src"],
+      "@quant/ui-components": ["frontend/shared/src"]
+    },
+    "resolveJsonModule": true,
+    "allowImportingTsExtensions": true
+  },
+  "include": [
+    "packages",
+    "frontend",
+    "services"
+  ]
+}

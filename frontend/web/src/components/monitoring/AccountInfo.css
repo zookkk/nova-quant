@@ -1,0 +1,88 @@
+.account-info {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: var(--glass-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+}
+
+.account-info h3 {
+  margin: 0 0 var(--space-5) 0;
+  font-size: var(--text-md);
+  font-weight: var(--font-semibold);
+  color: var(--color-text-primary);
+}
+
+.account-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-4);
+}
+
+.account-card {
+  background: var(--glass-bg);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  border: var(--glass-border);
+  transition: all var(--transition-fast);
+}
+
+.account-card:hover {
+  border-color: var(--color-primary-border);
+  box-shadow: var(--shadow-sm);
+}
+
+.account-card.primary {
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.3) 0%, rgba(147, 197, 253, 0.3) 100%);
+  border: var(--glass-border-strong);
+}
+
+.account-card.primary .card-label {
+  color: var(--color-text-secondary);
+}
+
+.account-card.primary .card-value {
+  color: var(--color-primary);
+}
+
+.card-label {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-2);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: var(--font-medium);
+}
+
+.card-value {
+  font-size: var(--text-2xl);
+  font-weight: var(--font-bold);
+  color: var(--color-text-primary);
+  font-family: var(--font-mono);
+  letter-spacing: -0.5px;
+}
+
+.card-value.positive {
+  color: var(--color-up);
+}
+
+.card-value.negative {
+  color: var(--color-down);
+}
+
+@media (max-width: 1200px) {
+  .account-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .account-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .card-value {
+    font-size: var(--text-xl);
+  }
+}

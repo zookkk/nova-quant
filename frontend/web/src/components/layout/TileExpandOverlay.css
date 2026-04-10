@@ -1,0 +1,106 @@
+/* ============================================
+   Tile Expand Overlay
+   Layered panel overlay for expanded tile view
+   ============================================ */
+
+.tile-overlay-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.3);
+  backdrop-filter: var(--glass-blur-strong);
+  -webkit-backdrop-filter: var(--glass-blur-strong);
+  z-index: var(--z-overlay);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6);
+  animation: fadeIn 200ms ease;
+}
+
+.tile-overlay-content {
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: var(--glass-border-strong);
+  border-radius: var(--glass-radius-lg);
+  box-shadow: var(--glass-shadow-hover), 0 0 60px rgba(102, 126, 234, 0.1);
+  width: 100%;
+  max-width: 900px;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  animation: scaleIn 250ms ease;
+}
+
+.tile-overlay-header {
+  display: flex;
+  align-items: center;
+  padding: var(--space-4) var(--space-5);
+  border-bottom: var(--glass-border-light);
+  flex-shrink: 0;
+}
+
+.tile-overlay-title {
+  font-size: var(--text-lg);
+  font-weight: var(--font-semibold);
+  color: var(--color-text-primary);
+  margin: 0;
+}
+
+.tile-overlay-spacer {
+  flex: 1;
+}
+
+.tile-overlay-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
+  transition: all var(--transition-fast);
+}
+
+.tile-overlay-close:hover {
+  background: var(--glass-bg-hover);
+  color: var(--color-text-primary);
+}
+
+.tile-overlay-body {
+  flex: 1;
+  overflow: auto;
+  padding: var(--space-5);
+}
+
+/* Scrollbar for overlay */
+.tile-overlay-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.tile-overlay-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.tile-overlay-body::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.15);
+  border-radius: 3px;
+}
+
+/* ============================================
+   Responsive
+   ============================================ */
+
+@media (max-width: 768px) {
+  .tile-overlay-backdrop {
+    padding: var(--space-3);
+  }
+
+  .tile-overlay-content {
+    max-height: 90vh;
+    border-radius: var(--glass-radius);
+  }
+}

@@ -1,0 +1,125 @@
+/* ============================================
+   Market Regime Badge
+   Floating badge showing current market state
+   ============================================ */
+
+.market-regime-badge-wrapper {
+  position: relative;
+  display: inline-flex;
+}
+
+.market-regime-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid;
+  font-size: var(--text-xs);
+  font-weight: var(--font-medium);
+  color: var(--color-text-primary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.market-regime-badge:hover {
+  background: var(--glass-bg-hover);
+  transform: scale(1.02);
+}
+
+.market-regime-badge-waiting {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  background: rgba(148, 163, 184, 0.1);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.regime-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.regime-dot-waiting {
+  width: 6px;
+  height: 6px;
+  background: var(--color-text-muted);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+.regime-label {
+  white-space: nowrap;
+}
+
+/* ============================================
+   Popover
+   ============================================ */
+
+.market-regime-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 220px;
+  padding: var(--space-4);
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: var(--glass-blur-strong);
+  -webkit-backdrop-filter: var(--glass-blur-strong);
+  border: var(--glass-border-strong);
+  border-radius: var(--glass-radius);
+  box-shadow: var(--glass-shadow-hover);
+  z-index: var(--z-dropdown);
+  animation: slideUp 200ms ease;
+}
+
+.popover-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.popover-regime-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.popover-regime-label {
+  font-size: var(--text-md);
+  font-weight: var(--font-semibold);
+  color: var(--color-text-primary);
+}
+
+.popover-confidence {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-2);
+}
+
+.popover-confidence strong {
+  color: var(--color-primary);
+}
+
+.popover-description {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  line-height: 1.5;
+  margin: 0;
+  margin-bottom: var(--space-2);
+}
+
+.popover-time {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+}

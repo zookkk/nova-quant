@@ -1,0 +1,198 @@
+services:
+  postgres:
+    image: timescale/timescaledb:latest-pg16
+    container_name: quant-postgres
+    environment:
+      POSTGRES_USER: quant
+      POSTGRES_PASSWORD: quant_password
+      POSTGRES_DB: quant_platform
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-db:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U quant -d quant_platform"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - quant-network
+    command: ["postgres", "-c", "shared_preload_libraries=timescaledb"]
+
+  redis:
+    image: redis:7-alpine
+    container_name: quant-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - quant-network
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: quant-pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@quant.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5050:80"
+    depends_on:
+      - postgres
+    networks:
+      - quant-network
+
+  # Decision logger service
+  decision-logger:
+    build:
+      context: ../../services/decision-logger
+      dockerfile: Dockerfile
+    container_name: quant-decision-logger
+    environment:
+      DATABASE_URL: postgresql+asyncpg://quant:quant_password@postgres:5432/quant_platform
+      REDIS_URL: redis://redis:6379/3
+      LOG_LEVEL: INFO
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - quant-network
+    ports:
+      - "8001:8000"
+
+  # API Gateway
+  api-gateway:
+    build:
+      context: ../../services/api-gateway
+      dockerfile: Dockerfile
+    container_name: quant-api-gateway
+    environment:
+      DATABASE_URL: postgresql://quant:quant_password@postgres:5432/quant_platform
+      REDIS_URL: redis://redis:6379
+      LOG_LEVEL: INFO
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - quant-network
+    ports:
+      - "8000:8000"
+
+  # Market Data Service
+  market-data:
+    build:
+      context: ../../services/market-data
+      dockerfile: Dockerfile
+    container_name: quant-market-data
+    environment:
+      DATABASE_URL: postgresql://quant:quant_password@postgres:5432/quant_platform
+      REDIS_URL: redis://redis:6379/1
+      LOG_LEVEL: INFO
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - quant-network
+    ports:
+      - "8002:8000"
+
+  # Backtest Engine
+  backtest:
+    build:
+      context: ../../services/backtest
+      dockerfile: Dockerfile
+    container_name: quant-backtest
+    environment:
+      DATABASE_URL: postgresql://quant:quant_password@postgres:5432/quant_platform
+      REDIS_URL: redis://redis:6379/2
+      LOG_LEVEL: INFO
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - quant-network
+    ports:
+      - "8003:8000"
+
+  # Order Execution Service
+  order-execution:
+    build:
+      context: ../../services/order-execution
+      dockerfile: Dockerfile
+    container_name: quant-order-execution
+    environment:
+      DATABASE_URL: postgresql://quant:quant_password@postgres:5432/quant_platform
+      REDIS_URL: redis://redis:6379/4
+      LOG_LEVEL: INFO
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - quant-network
+    ports:
+      - "8004:8000"
+
+  # Risk Management Service
+  risk-management:
+    build:
+      context: ../../services/risk-management
+      dockerfile: Dockerfile
+    container_name: quant-risk-management
+    environment:
+      DATABASE_URL: postgresql://quant:quant_password@postgres:5432/quant_platform
+      REDIS_URL: redis://redis:6379/5
+      LOG_LEVEL: INFO
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - quant-network
+    ports:
+      - "8005:8000"
+
+  # Celery Worker
+  worker:
+    build:
+      context: ../../services/worker
+      dockerfile: Dockerfile
+    container_name: quant-worker
+    environment:
+      CELERY_BROKER_URL: redis://redis:6379/0
+      DATABASE_URL: postgresql://quant:quant_password@postgres:5432/quant_platform
+      LOG_LEVEL: INFO
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - quant-network
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+
+networks:
+  quant-network:
+    driver: bridge

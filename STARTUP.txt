@@ -1,0 +1,213 @@
+#!/bin/bash
+# 启动指南概览
+
+cat << 'EOF'
+
+╔════════════════════════════════════════════════════════════════╗
+║           🚀 Quant Platform - 完整启动指南                    ║
+╚════════════════════════════════════════════════════════════════╝
+
+现在有 3 种启动方式，根据需求选择：
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✅ 方式 1：完整启动（推荐 - 启动所有服务）
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+推荐指数: ⭐⭐⭐⭐⭐
+
+启动 ALL 服务（一个命令搞定）：
+
+  npm run start:complete
+
+或者：
+
+  bash complete-start.sh
+
+这会启动：
+
+  🐳 基础设施:
+    ✓ PostgreSQL (localhost:5432)
+    ✓ Redis (localhost:6379)
+    ✓ PgAdmin (http://localhost:5050)
+
+  🔌 后端微服务 (所有 7 个):
+    ✓ API Gateway       (localhost:8000)
+    ✓ Market Data      (localhost:8002)
+    ✓ Backtest         (localhost:8003)
+    ✓ Order Execution  (localhost:8004)
+    ✓ Risk Management  (localhost:8005)
+    ✓ Decision Logger  (localhost:8001)
+    ✓ Worker (Celery)  (后台)
+
+  🎨 前端需要手动启动（在新终端）:
+    npm run dev:web    (localhost:5173)
+
+✅ 完成后访问:
+  - 前端应用: http://localhost:5173
+  - API 文档: http://localhost:8000/docs
+  - PgAdmin:  http://localhost:5050
+
+🛑 停止服务:
+  npm run start:infra:down
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✅ 方式 2：快速开发（仅前端 + 基础设施）
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+推荐指数: ⭐⭐⭐
+
+快速启动前端开发环境：
+
+  npm run dev
+
+这会启动：
+
+  🎨 前端开发服务器 (localhost:5173)
+  🐳 PostgreSQL + Redis (Docker)
+
+然后手动启动后端 API（在新终端）：
+
+  npm run dev:api
+
+API 会运行在: localhost:8000
+
+✅ 适用场景:
+  - 前端开发
+  - 快速迭代
+  - 与后端联调
+
+🛑 停止服务:
+  Ctrl+C 停止前端
+  npm run start:infra:down (停止 Docker)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✅ 方式 3：仅启动基础设施
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+推荐指数: ⭐⭐
+
+只启动数据库和缓存，应用自己启动：
+
+  npm run start:infra
+
+这会启动：
+
+  🐳 PostgreSQL (localhost:5432)
+  🐳 Redis (localhost:6379)
+  🐳 PgAdmin (http://localhost:5050)
+
+然后在新终端分别启动：
+
+  # 终端 2：前端
+  npm run dev:web
+
+  # 终端 3：后端 API
+  npm run dev:api
+
+✅ 适用场景:
+  - 数据库维护
+  - 自定义启动参数
+  - 调试特定服务
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📊 启动方式对比表
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+| 方式 | 命令 | 启动内容 | 前/后端 |
+|-----|------|--------|--------|
+| 完整 | npm run start:complete | 所有服务 (Docker) | ✓/✓ |
+| 快速 | npm run dev | 前端 + 基础设施 | ✓/- |
+| 基础 | npm run start:infra | 仅数据库 | -/- |
+| 仅API| npm run dev:api | 仅后端 API | -/✓ |
+| 仅Web| npm run dev:web | 仅前端 | ✓/- |
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🎯 推荐工作流
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+【场景 A：我想要一个完整的演示环境】
+
+  步骤 1: npm run start:complete
+  等待 10 秒...
+  步骤 2: (在新终端) npm run dev:web
+
+  ✅ 现在所有服务都运行了！
+
+【场景 B：我想做前端开发】
+
+  步骤 1: npm run dev
+  步骤 2: (在新终端) npm run dev:api
+
+  ✅ 开发模式就绪，代码自动热重载！
+
+【场景 C：我只想用数据库】
+
+  步骤 1: npm run start:infra
+  步骤 2: (自己启动应用)
+
+  ✅ 灵活配置！
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🔧 实用命令
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+查看所有容器状态：
+  docker-compose -f infrastructure/docker/docker-compose.yml ps
+
+查看特定服务日志：
+  docker-compose -f infrastructure/docker/docker-compose.yml logs -f api-gateway
+
+进入容器交互式 shell：
+  docker-compose -f infrastructure/docker/docker-compose.yml exec api-gateway bash
+
+重建某个服务的镜像：
+  docker-compose -f infrastructure/docker/docker-compose.yml build --no-cache api-gateway
+
+停止单个服务：
+  docker-compose -f infrastructure/docker/docker-compose.yml stop api-gateway
+
+重启单个服务：
+  docker-compose -f infrastructure/docker/docker-compose.yml restart api-gateway
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🚨 常见问题
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Q: "port 8000 already in use"
+A: 旧进程还在运行，kill 掉它：
+   lsof -i :8000
+   kill -9 <PID>
+
+Q: Docker 容器无法连接到数据库
+A: 检查容器是否都启动了：
+   docker-compose -f infrastructure/docker/docker-compose.yml ps
+
+Q: 前端无法连接 API
+A: 确保 API 运行在 http://localhost:8000：
+   curl http://localhost:8000/docs
+
+Q: 想要清理所有 Docker 内容
+A:
+   docker-compose -f infrastructure/docker/docker-compose.yml down -v
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✨ 现在开始吧！选择一种方式启动：
+
+  1️⃣  完整启动：npm run start:complete
+  2️⃣  快速开发：npm run dev
+  3️⃣  仅基础设施：npm run start:infra
+
+📚 更多文档：
+  - START.md - 详细启动指南
+  - ARCHITECTURE.md - 项目架构
+  - README.md - 项目概述
+
+EOF
