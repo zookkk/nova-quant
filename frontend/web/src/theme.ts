@@ -25,7 +25,7 @@ const theme = createTheme({
     },
     background: {
       default: '#f0f2f5',
-      paper: alpha('#ffffff', 0.8),
+      paper: alpha('#ffffff', 0.85),
     },
     text: {
       primary: '#0f172a',

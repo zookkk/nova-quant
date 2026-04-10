@@ -173,9 +173,9 @@ function App() {
         position="static"
         elevation={0}
         sx={{
-          background: alpha('#ffffff', 0.15),
+          background: alpha('#ffffff', 0.6),
           backdropFilter: 'blur(16px)',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.25)',
+          borderBottom: '1px solid rgba(255, 255, 255, 0.5)',
         }}
       >
         <Toolbar>
@@ -264,9 +264,9 @@ function App() {
             '& .MuiDrawer-paper': {
               width: sidebarWidth,
               boxSizing: 'border-box',
-              background: alpha('#ffffff', 0.12),
+              background: alpha('#ffffff', 0.6),
               backdropFilter: 'blur(16px)',
-              borderRight: '1px solid rgba(255, 255, 255, 0.2)',
+              borderRight: '1px solid rgba(59, 130, 246, 0.15)',
               display: 'flex',
               flexDirection: 'column',
             },
@@ -547,9 +547,9 @@ function App() {
       <Box
         sx={{
           height: 28,
-          background: alpha('#ffffff', 0.12),
+          background: alpha('#ffffff', 0.5),
           backdropFilter: 'blur(16px)',
-          borderTop: '1px solid rgba(255, 255, 255, 0.2)',
+          borderTop: '1px solid rgba(59, 130, 246, 0.1)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
