@@ -13,10 +13,6 @@ import {
   ListItemIcon,
   ListItemText,
   Chip,
-  IconButton,
-  Dialog,
-  DialogTitle,
-  DialogContent,
   useTheme,
   alpha,
 } from '@mui/material'
@@ -25,12 +21,13 @@ import {
   SmartToy as AIIcon,
   AccountBalanceWallet as WalletIcon,
   Assessment as AssessmentIcon,
+  Security as SecurityIcon,
   Settings as SettingsIcon,
-  Close as CloseIcon,
 } from '@mui/icons-material'
 import type { MarketRegime } from './components/chart/MarketRegimeBadge'
 import { MarketRegimeBadge } from './components/chart/MarketRegimeBadge'
-import { AgentDecisionTile, type Decision } from './components/agent/AgentDecisionTile'
+import type { Decision } from './components/agent/types'
+import { AgentModule } from './components/agent/AgentModule'
 import { PositionList } from './components/monitoring/PositionList'
 import { OrderHistory } from './components/monitoring/OrderHistory'
 import { KlineChart } from './components/chart/KlineChart'
@@ -40,37 +37,68 @@ import { MarketBoard } from './components/market/MarketBoard'
 import { useMarketData } from './hooks/useMarketData'
 
 type TimeFrame = '1d' | '1w' | '1M' | '3M' | '6M' | '1y' | 'all'
-type ViewMode = 'overview' | 'trade' | 'backtest' | 'risk'
+type ViewMode = 'overview' | 'trade' | 'backtest' | 'risk' | 'agent'
 type TradingMode = 'simulation' | 'live'
 
 const sampleDecisions: Decision[] = [
   {
     id: '1',
+    strategy_id: 'strat-1',
+    strategy_name: '趋势跟随策略',
     symbol: '000001',
+    exchange: 'SZ',
     action: 'buy',
     quantity: 1000,
-    price: 11.20,
+    price_limit: '11.20',
     confidence: 0.85,
     timestamp: new Date(Date.now() - 3600000).toISOString(),
     reasoning: '均线金叉，RSI进入多头区间',
+    market_regime: 'trending_up',
+    regime_confidence: 0.82,
+    execution_status: 'pending',
+    created_at: new Date(Date.now() - 3600000).toISOString(),
+    adjustments: {
+      '技术指标': 1.1,
+      '市场环境': 1.05,
+    },
   },
   {
     id: '2',
+    strategy_id: 'strat-1',
+    strategy_name: '趋势跟随策略',
     symbol: '600036',
+    exchange: 'SH',
     action: 'hold',
+    quantity: null,
+    price_limit: null,
     confidence: 0.72,
     timestamp: new Date(Date.now() - 7200000).toISOString(),
     reasoning: '趋势延续，继续持有',
+    market_regime: 'trending_up',
+    regime_confidence: 0.75,
+    execution_status: 'completed',
+    created_at: new Date(Date.now() - 7200000).toISOString(),
   },
   {
     id: '3',
+    strategy_id: 'strat-1',
+    strategy_name: '趋势跟随策略',
     symbol: '000002',
+    exchange: 'SZ',
     action: 'sell',
     quantity: 500,
-    price: 15.80,
+    price_limit: '15.80',
     confidence: 0.78,
     timestamp: new Date(Date.now() - 10800000).toISOString(),
     reasoning: '触及止盈线，建议减仓',
+    market_regime: 'ranging',
+    regime_confidence: 0.68,
+    execution_status: 'completed',
+    created_at: new Date(Date.now() - 10800000).toISOString(),
+    adjustments: {
+      '止盈信号': 1.15,
+      '成交量': 0.95,
+    },
   },
 ]
 
@@ -126,6 +154,11 @@ const navItems = [
   {
     id: 'risk',
     label: '风控',
+    icon: <SecurityIcon />,
+  },
+  {
+    id: 'agent',
+    label: 'Agent',
     icon: <AIIcon />,
   },
 ]
@@ -142,7 +175,6 @@ function App() {
   } | null>(null)
   const [timeFrame, setTimeFrame] = useState<TimeFrame>('3M')
   const [activeView, setActiveView] = useState<ViewMode>('overview')
-  const [expandedTile, setExpandedTile] = useState<string | null>(null)
   const tradingMode: TradingMode = 'simulation'
 
   const { data: ohlcvData, loading, error } = useMarketData(
@@ -365,180 +397,248 @@ function App() {
               p: 2,
             }}
           >
-            {/* K-line Chart - 2x2 tile */}
-            <Grid size={{ xs: 12, md: 6 }}>
-              <Paper
-                elevation={0}
-                sx={{
-                  height: '100%',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  overflow: 'hidden',
-                }}
-              >
-                <Box
-                  sx={{
-                    p: 2,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    borderBottom: '1px solid rgba(255, 255, 255, 0.15)',
-                  }}
-                >
-                  <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
-                    {selectedSymbol
-                      ? `${selectedSymbol.name} (${selectedSymbol.symbol})`
-                      : 'K线图表'}
-                  </Typography>
-                  {selectedSymbol && <MarketRegimeBadge regime={sampleMarketRegime} />}
-                </Box>
-                <Box sx={{ flex: 1, p: 2, overflow: 'hidden' }}>
-                  {loading ? (
-                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%' }}>
-                      <Typography color="text.secondary">Loading chart data...</Typography>
+            {activeView === 'overview' && (
+              <>
+                {/* K-line Chart - 2x2 tile */}
+                <Grid size={{ xs: 12, md: 6 }}>
+                  <Paper
+                    elevation={0}
+                    sx={{
+                      height: '100%',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      overflow: 'hidden',
+                    }}
+                  >
+                    <Box
+                      sx={{
+                        p: 2,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        borderBottom: '1px solid rgba(255, 255, 255, 0.15)',
+                      }}
+                    >
+                      <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+                        {selectedSymbol
+                          ? `${selectedSymbol.name} (${selectedSymbol.symbol})`
+                          : 'K线图表'}
+                      </Typography>
+                      {selectedSymbol && <MarketRegimeBadge regime={sampleMarketRegime} />}
                     </Box>
-                  ) : error ? (
-                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%' }}>
-                      <Typography color="error">Error: {error}</Typography>
+                    <Box sx={{ flex: 1, p: 2, overflow: 'hidden' }}>
+                      {loading ? (
+                        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%' }}>
+                          <Typography color="text.secondary">Loading chart data...</Typography>
+                        </Box>
+                      ) : error ? (
+                        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%' }}>
+                          <Typography color="error">Error: {error}</Typography>
+                        </Box>
+                      ) : selectedSymbol ? (
+                        <KlineChart
+                          data={ohlcvData}
+                          height={400}
+                          showMA={true}
+                          showVOL={true}
+                          showMACD={true}
+                          showBOLL={false}
+                        />
+                      ) : (
+                        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%' }}>
+                          <Typography color="text.secondary">
+                            从自选股或搜索栏选择一只股票开始
+                          </Typography>
+                        </Box>
+                      )}
                     </Box>
-                  ) : selectedSymbol ? (
-                    <KlineChart
-                      data={ohlcvData}
-                      height={400}
-                      showMA={true}
-                      showVOL={true}
-                      showMACD={true}
-                      showBOLL={false}
-                    />
-                  ) : (
-                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%' }}>
-                      <Typography color="text.secondary">
-                        从自选股或搜索栏选择一只股票开始
+                  </Paper>
+                </Grid>
+
+                {/* Watchlist - 1x2 tile */}
+                <Grid size={{ xs: 12, md: 3 }}>
+                  <Paper
+                    elevation={0}
+                    sx={{
+                      height: '100%',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      overflow: 'hidden',
+                    }}
+                  >
+                    <Box
+                      sx={{
+                        p: 2,
+                        borderBottom: '1px solid rgba(255, 255, 255, 0.15)',
+                      }}
+                    >
+                      <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+                        自选股
                       </Typography>
                     </Box>
-                  )}
-                </Box>
-              </Paper>
-            </Grid>
+                    <Box sx={{ flex: 1, overflow: 'auto', p: 1 }}>
+                      <Watchlist
+                        onSymbolSelect={(symbol, exchange) => {
+                          handleSymbolSelect(symbol, exchange, `${symbol}.${exchange}`)
+                        }}
+                      />
+                    </Box>
+                  </Paper>
+                </Grid>
 
-            {/* Watchlist - 1x2 tile */}
-            <Grid size={{ xs: 12, md: 3 }}>
-              <Paper
-                elevation={0}
-                sx={{
-                  height: '100%',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  overflow: 'hidden',
-                }}
-              >
-                <Box
-                  sx={{
-                    p: 2,
-                    borderBottom: '1px solid rgba(255, 255, 255, 0.15)',
-                  }}
-                >
-                  <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
-                    自选股
-                  </Typography>
-                </Box>
-                <Box sx={{ flex: 1, overflow: 'auto', p: 1 }}>
-                  <Watchlist
-                    onSymbolSelect={(symbol, exchange) => {
-                      handleSymbolSelect(symbol, exchange, `${symbol}.${exchange}`)
+                {/* Market Board - 1x1 tile */}
+                <Grid size={{ xs: 12, md: 3 }}>
+                  <Paper
+                    elevation={0}
+                    sx={{
+                      height: '100%',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      overflow: 'hidden',
                     }}
-                  />
-                </Box>
-              </Paper>
-            </Grid>
+                  >
+                    <Box
+                      sx={{
+                        p: 2,
+                        borderBottom: '1px solid rgba(255, 255, 255, 0.15)',
+                      }}
+                    >
+                      <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+                        行情榜
+                      </Typography>
+                    </Box>
+                    <Box sx={{ flex: 1, overflow: 'auto', p: 1 }}>
+                      <MarketBoard
+                        onSymbolSelect={(symbol, exchange) => {
+                          handleSymbolSelect(symbol, exchange, `${symbol}.${exchange}`)
+                        }}
+                      />
+                    </Box>
+                  </Paper>
+                </Grid>
+              </>
+            )}
 
-            {/* Positions - 1x1 tile */}
-            <Grid size={{ xs: 6, md: 3 }}>
-              <Paper
-                elevation={0}
-                onClick={() => setExpandedTile('positions')}
-                sx={{
-                  height: '100%',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  overflow: 'hidden',
-                  cursor: 'pointer',
-                  '&:hover': {
-                    transform: 'scale(1.01)',
-                    transition: 'transform 0.2s ease',
-                  },
-                }}
-              >
-                <Box
+            {activeView === 'trade' && (
+              <>
+                {/* Positions - 2x1 tile */}
+                <Grid size={{ xs: 12, md: 6 }}>
+                  <Paper
+                    elevation={0}
+                    sx={{
+                      height: '100%',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      overflow: 'hidden',
+                    }}
+                  >
+                    <Box
+                      sx={{
+                        p: 2,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        borderBottom: '1px solid rgba(255, 255, 255, 0.15)',
+                      }}
+                    >
+                      <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+                        持仓
+                      </Typography>
+                      <Chip label={samplePositions.length} size="small" />
+                    </Box>
+                    <Box sx={{ flex: 1, overflow: 'auto', p: 1 }}>
+                      <PositionList positions={samplePositions} />
+                    </Box>
+                  </Paper>
+                </Grid>
+
+                {/* Order History - 2x1 tile */}
+                <Grid size={{ xs: 12, md: 6 }}>
+                  <Paper
+                    elevation={0}
+                    sx={{
+                      height: '100%',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      overflow: 'hidden',
+                    }}
+                  >
+                    <Box
+                      sx={{
+                        p: 2,
+                        borderBottom: '1px solid rgba(255, 255, 255, 0.15)',
+                      }}
+                    >
+                      <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+                        委托历史
+                      </Typography>
+                    </Box>
+                    <Box sx={{ flex: 1, overflow: 'auto', p: 1 }}>
+                      <OrderHistory
+                        onCancelOrder={(orderId) => {
+                          console.log('Cancel order:', orderId)
+                          alert(`委托 ${orderId} 已撤销`)
+                        }}
+                      />
+                    </Box>
+                  </Paper>
+                </Grid>
+              </>
+            )}
+
+            {activeView === 'backtest' && (
+              <Grid size={{ xs: 12 }}>
+                <Paper
+                  elevation={0}
                   sx={{
-                    p: 2,
+                    height: '100%',
                     display: 'flex',
                     alignItems: 'center',
-                    justifyContent: 'space-between',
-                    borderBottom: '1px solid rgba(255, 255, 255, 0.15)',
+                    justifyContent: 'center',
+                    p: 4,
                   }}
                 >
-                  <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
-                    持仓
+                  <Typography color="text.secondary">
+                    回测功能开发中...
                   </Typography>
-                  <Chip label={samplePositions.length} size="small" />
-                </Box>
-                <Box sx={{ flex: 1, overflow: 'auto', p: 1 }}>
-                  <PositionList positions={samplePositions} />
-                </Box>
-              </Paper>
-            </Grid>
+                </Paper>
+              </Grid>
+            )}
 
-            {/* Market Board - 1x1 tile */}
-            <Grid size={{ xs: 6, md: 3 }}>
-              <Paper
-                elevation={0}
-                sx={{
-                  height: '100%',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  overflow: 'hidden',
-                }}
-              >
-                <Box
+            {activeView === 'risk' && (
+              <Grid size={{ xs: 12 }}>
+                <Paper
+                  elevation={0}
                   sx={{
-                    p: 2,
-                    borderBottom: '1px solid rgba(255, 255, 255, 0.15)',
+                    height: '100%',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    p: 4,
                   }}
                 >
-                  <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
-                    行情榜
+                  <Typography color="text.secondary">
+                    风控功能开发中...
                   </Typography>
-                </Box>
-                <Box sx={{ flex: 1, overflow: 'auto', p: 1 }}>
-                  <MarketBoard
-                    onSymbolSelect={(symbol, exchange) => {
-                      handleSymbolSelect(symbol, exchange, `${symbol}.${exchange}`)
-                    }}
-                  />
-                </Box>
-              </Paper>
-            </Grid>
+                </Paper>
+              </Grid>
+            )}
 
-            {/* Agent Decision Log - 2x1 tile */}
-            <Grid size={{ xs: 12, md: 6 }}>
-              <Paper
-                elevation={0}
-                sx={{
-                  height: '100%',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  overflow: 'hidden',
-                }}
-              >
-                <AgentDecisionTile
-                  decisions={sampleDecisions}
-                  onSymbolSelect={(symbol) => {
-                    handleSymbolSelect(symbol, symbol.startsWith('6') ? 'SH' : 'SZ', symbol)
+            {activeView === 'agent' && (
+              <Grid size={{ xs: 12 }}>
+                <Paper
+                  elevation={0}
+                  sx={{
+                    height: '100%',
+                    overflow: 'hidden',
                   }}
-                />
-              </Paper>
-            </Grid>
+                >
+                  <AgentModule
+                    decisions={sampleDecisions}
+                  />
+                </Paper>
+              </Grid>
+            )}
           </Grid>
         </Box>
       </Box>
@@ -590,42 +690,6 @@ function App() {
           v2.0.0
         </Box>
       </Box>
-
-      {/* Expand Overlay Dialog */}
-      <Dialog
-        open={expandedTile === 'positions'}
-        onClose={() => setExpandedTile(null)}
-        maxWidth="md"
-        fullWidth
-        sx={{
-          '& .MuiDialog-paper': {
-            backdropFilter: 'blur(24px)',
-            borderRadius: 3,
-          },
-        }}
-      >
-        <DialogTitle>
-          持仓详情
-          <IconButton
-            aria-label="close"
-            onClick={() => setExpandedTile(null)}
-            sx={{ position: 'absolute', right: 8, top: 8 }}
-          >
-            <CloseIcon />
-          </IconButton>
-        </DialogTitle>
-        <DialogContent dividers>
-          <PositionList positions={samplePositions} />
-          <Box sx={{ mt: 3 }}>
-            <OrderHistory
-              onCancelOrder={(orderId) => {
-                console.log('Cancel order:', orderId)
-                alert(`委托 ${orderId} 已撤销`)
-              }}
-            />
-          </Box>
-        </DialogContent>
-      </Dialog>
     </Box>
   )
 }

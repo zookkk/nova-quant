@@ -15,6 +15,7 @@ export interface Decision {
   execution_status: 'pending' | 'executing' | 'completed' | 'rejected' | 'failed';
   created_at: string;
   adjustments?: Record<string, number>;
+  events?: DecisionEvent[];
 }
 
 export interface DecisionEvent {

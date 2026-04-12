@@ -1,9 +1,8 @@
 from datetime import datetime
 from decimal import Decimal
-from typing import Optional
+from typing import Optional, Dict, Any
 
-from sqlalchemy import Column, String, Numeric, BigInteger, DateTime, Boolean, Text, Integer, Date, Float
-from sqlalchemy.dialects.postgresql import TIMESTAMP
+from sqlalchemy import Column, String, Numeric, BigInteger, DateTime, Boolean, Text, Integer, Float, func
 
 from ..database import Base
 
@@ -15,19 +14,19 @@ class Stock(Base):
     symbol = Column(String(20), primary_key=True)
     exchange = Column(String(10), primary_key=True)
     name = Column(String(100), nullable=False)
-    list_date = Column(Date)
+    list_date = Column(DateTime)
     industry = Column(String(100))
     market_cap = Column(Numeric(20, 2))
     outstanding_shares = Column(Numeric(20, 2))
-    created_at = Column(TIMESTAMP(timezone=True), default=datetime.utcnow)
-    updated_at = Column(TIMESTAMP(timezone=True), default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
 
 class OHLCV(Base):
     __tablename__ = "ohlcv"
     __table_args__ = {"schema": "market_data"}
 
-    time = Column(TIMESTAMP(timezone=True), primary_key=True, nullable=False)
+    time = Column(DateTime, primary_key=True, nullable=False)
     symbol = Column(String(20), primary_key=True, nullable=False)
     exchange = Column(String(10), primary_key=True, nullable=False)
     open = Column(Numeric(12, 4), nullable=False)
@@ -45,7 +44,7 @@ class Tick(Base):
     __tablename__ = "ticks"
     __table_args__ = {"schema": "market_data"}
 
-    time = Column(TIMESTAMP(timezone=True), primary_key=True, nullable=False)
+    time = Column(DateTime, primary_key=True, nullable=False)
     symbol = Column(String(20), primary_key=True, nullable=False)
     exchange = Column(String(10), primary_key=True, nullable=False)
     price = Column(Numeric(12, 4), nullable=False)
@@ -62,7 +61,7 @@ class AdjustmentFactor(Base):
     __tablename__ = "adjustment_factors"
     __table_args__ = {"schema": "market_data"}
 
-    time = Column(TIMESTAMP(timezone=True), primary_key=True, nullable=False)
+    time = Column(DateTime, primary_key=True, nullable=False)
     symbol = Column(String(20), primary_key=True, nullable=False)
     exchange = Column(String(10), primary_key=True, nullable=False)
     adj_factor = Column(Numeric(12, 8), nullable=False)
@@ -80,19 +79,19 @@ class DataQuality(Base):
     symbol = Column(String(20), nullable=False)
     exchange = Column(String(10), nullable=False)
     frequency = Column(String(10), nullable=False)
-    last_update = Column(TIMESTAMP(timezone=True), nullable=False)
-    next_update = Column(TIMESTAMP(timezone=True))
+    last_update = Column(DateTime, nullable=False)
+    next_update = Column(DateTime)
     status = Column(String(20), default='active')
     error_count = Column(Integer, default=0)
     last_error = Column(Text)
-    created_at = Column(TIMESTAMP(timezone=True), default=datetime.utcnow)
+    created_at = Column(DateTime, default=datetime.utcnow)
 
 
 class TradingCalendar(Base):
     __tablename__ = "trading_calendar"
     __table_args__ = {"schema": "market_data"}
 
-    date = Column(Date, primary_key=True)
+    date = Column(DateTime, primary_key=True)
     exchange = Column(String(10), primary_key=True)
     is_trading_day = Column(Boolean, nullable=False)
     is_half_day = Column(Boolean, default=False)

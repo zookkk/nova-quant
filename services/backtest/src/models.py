@@ -2,8 +2,7 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Optional, Dict, Any
 
-from sqlalchemy import Column, String, Numeric, BigInteger, DateTime, Boolean, Text, Integer, Float, JSON
-from sqlalchemy.dialects.postgresql import TIMESTAMP
+from sqlalchemy import Column, String, Numeric, BigInteger, DateTime, Boolean, Text, Integer, Float, func
 
 from ...apps.api.src.database import Base
 
@@ -22,7 +21,7 @@ class BacktestRun(Base):
     initial_capital = Column(Numeric(20, 2), nullable=False)
 
     # Parameters
-    params = Column(JSON, default=dict)
+    params = Column(Text, default="{}")  # JSON stored as text
 
     # Results
     final_equity = Column(Numeric(20, 2))
@@ -30,15 +29,15 @@ class BacktestRun(Base):
     max_drawdown = Column(Float)
     sharpe_ratio = Column(Float)
     total_trades = Column(Integer)
-    equity_curve = Column(JSON)
-    trades = Column(JSON)
+    equity_curve = Column(Text)  # JSON stored as text
+    trades = Column(Text)  # JSON stored as text
 
     # Status
-    status = Column(String(20), default="pending")  # pending, running, completed, failed
+    status = Column(String(20), default="pending")
     error_message = Column(Text)
 
-    created_at = Column(TIMESTAMP(timezone=True), default=datetime.utcnow)
-    updated_at = Column(TIMESTAMP(timezone=True), default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
 
 class BacktestParamOptimization(Base):
@@ -54,16 +53,16 @@ class BacktestParamOptimization(Base):
     initial_capital = Column(Numeric(20, 2), nullable=False)
 
     # Parameter grid
-    param_grid = Column(JSON, nullable=False)
+    param_grid = Column(Text, nullable=False)  # JSON stored as text
 
     # Best result
-    best_params = Column(JSON)
+    best_params = Column(Text)  # JSON stored as text
     best_return = Column(Float)
     best_sharpe = Column(Float)
     best_max_drawdown = Column(Float)
 
     # All results
-    results = Column(JSON)
+    results = Column(Text)  # JSON stored as text
 
     status = Column(String(20), default="pending")
-    created_at = Column(TIMESTAMP(timezone=True), default=datetime.utcnow)
+    created_at = Column(DateTime, default=datetime.utcnow)

@@ -6,7 +6,9 @@ from .config import settings
 engine = create_async_engine(
     settings.async_database_url,
     echo=settings.DEBUG,
-    future=True
+    future=True,
+    pool_pre_ping=True,
+    pool_recycle=3600,
 )
 
 async_session_maker = async_sessionmaker(

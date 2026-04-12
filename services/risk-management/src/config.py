@@ -1,5 +1,5 @@
 from pydantic_settings import BaseSettings
-from typing import Dict, List
+from typing import Optional
 
 
 class RiskManagementSettings(BaseSettings):
@@ -11,11 +11,11 @@ class RiskManagementSettings(BaseSettings):
     DEFAULT_MAX_DAILY_LOSS_PCT: float = 0.05  # 5% max daily loss
 
     # Database
-    POSTGRES_USER: str = "quant"
-    POSTGRES_PASSWORD: str = "quant_password"
-    POSTGRES_HOST: str = "localhost"
-    POSTGRES_PORT: int = 5432
-    POSTGRES_DB: str = "quant_platform"
+    MYSQL_USER: str = "quant"
+    MYSQL_PASSWORD: str = "quant_password"
+    MYSQL_HOST: str = "localhost"
+    MYSQL_PORT: int = 3306
+    MYSQL_DB: str = "quant_platform"
 
     class Config:
         env_file = ".env"

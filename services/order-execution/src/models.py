@@ -1,31 +1,10 @@
 from datetime import datetime
 from decimal import Decimal
-from typing import Optional
-from enum import Enum
+from typing import Optional, Dict, Any
 
-from sqlalchemy import Column, String, Numeric, BigInteger, DateTime, Boolean, Text, Integer, Float
-from sqlalchemy.dialects.postgresql import TIMESTAMP
+from sqlalchemy import Column, String, Numeric, BigInteger, DateTime, Boolean, Text, Integer, Float, func
 
 from ...apps.api.src.database import Base
-
-
-class OrderStatus(str, Enum):
-    PENDING = "pending"
-    SUBMITTED = "submitted"
-    PARTIAL_FILLED = "partial_filled"
-    FILLED = "filled"
-    CANCELLED = "cancelled"
-    REJECTED = "rejected"
-
-
-class OrderSide(str, Enum):
-    BUY = "buy"
-    SELL = "sell"
-
-
-class OrderType(str, Enum):
-    LIMIT = "limit"
-    MARKET = "market"
 
 
 class Order(Base):
@@ -36,15 +15,15 @@ class Order(Base):
     strategy_id = Column(String(36))
     symbol = Column(String(20), nullable=False)
     exchange = Column(String(10), nullable=False)
-    side = Column(String(10), nullable=False)  # buy, sell
-    order_type = Column(String(10), nullable=False)  # limit, market
+    side = Column(String(10), nullable=False)
+    order_type = Column(String(10), nullable=False)
     quantity = Column(Numeric(20, 4), nullable=False)
     price = Column(Numeric(12, 4))
     status = Column(String(20), default="pending")
     filled_quantity = Column(Numeric(20, 4), default=0)
     average_price = Column(Numeric(12, 4))
-    created_at = Column(TIMESTAMP(timezone=True), default=datetime.utcnow)
-    updated_at = Column(TIMESTAMP(timezone=True), default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     error_message = Column(Text)
 
 
@@ -61,7 +40,7 @@ class Trade(Base):
     quantity = Column(Numeric(20, 4), nullable=False)
     price = Column(Numeric(12, 4), nullable=False)
     commission = Column(Numeric(12, 4), default=0)
-    timestamp = Column(TIMESTAMP(timezone=True), default=datetime.utcnow)
+    timestamp = Column(DateTime, default=datetime.utcnow)
 
 
 class Position(Base):
@@ -73,10 +52,10 @@ class Position(Base):
     symbol = Column(String(20), nullable=False)
     exchange = Column(String(10), nullable=False)
     quantity = Column(Numeric(20, 4), default=0)
-    available_quantity = Column(Numeric(20, 4), default=0)  # T+1: excludes today's buys
+    available_quantity = Column(Numeric(20, 4), default=0)
     average_cost = Column(Numeric(12, 4), default=0)
-    created_at = Column(TIMESTAMP(timezone=True), default=datetime.utcnow)
-    updated_at = Column(TIMESTAMP(timezone=True), default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
 
 class Account(Base):
@@ -89,5 +68,5 @@ class Account(Base):
     cash = Column(Numeric(20, 2), default=0)
     market_value = Column(Numeric(20, 2), default=0)
     total_value = Column(Numeric(20, 2), default=0)
-    created_at = Column(TIMESTAMP(timezone=True), default=datetime.utcnow)
-    updated_at = Column(TIMESTAMP(timezone=True), default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)

@@ -4,11 +4,9 @@ from typing import Optional, List, Dict, Any
 
 from sqlalchemy import (
     Column, String, Integer, BigInteger, Numeric, Boolean, Text,
-    DateTime, Float, ForeignKey, UniqueConstraint, CheckConstraint
+    DateTime, Float, ForeignKey, UniqueConstraint, CheckConstraint, func
 )
-from sqlalchemy.dialects.postgresql import TIMESTAMP, JSONB, UUID
 from sqlalchemy.orm import relationship
-from sqlalchemy.sql import func
 
 from ..database import Base
 
@@ -21,8 +19,8 @@ class PromptVersion(Base):
     version = Column(String(20), primary_key=True)
     system_prompt = Column(Text, nullable=False)
     context_template = Column(Text, nullable=False)
-    few_shot_examples = Column(JSONB, nullable=False, default=list)
-    created_at = Column(TIMESTAMP(timezone=True), default=func.now())
+    few_shot_examples = Column(Text, nullable=False, default="[]")  # JSON stored as text
+    created_at = Column(DateTime, default=func.now)
     is_active = Column(Boolean, default=False)
     description = Column(Text)
     created_by = Column(String(100), default="system")
@@ -36,16 +34,16 @@ class MarketRegime(Base):
         {"schema": "agent"}
     )
 
-    id = Column(UUID(as_uuid=True), primary_key=True, default=func.gen_random_uuid())
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     symbol = Column(String(20), nullable=False)
     exchange = Column(String(10), nullable=False)
-    timestamp = Column(TIMESTAMP(timezone=True), nullable=False)
-    regime = Column(String(30), nullable=False)  # trending_up, trending_down, ranging, etc.
+    timestamp = Column(DateTime, nullable=False)
+    regime = Column(String(30), nullable=False)
     confidence = Column(Float, nullable=False)
-    evidence = Column(JSONB, nullable=False)  # Technical indicator values
+    evidence = Column(Text, nullable=False)  # JSON stored as text
     secondary_regime = Column(String(30))
     prompt_version = Column(String(20), ForeignKey("agent.prompt_versions.version"))
-    created_at = Column(TIMESTAMP(timezone=True), default=func.now())
+    created_at = Column(DateTime, default=func.now)
 
 
 class ContextSnapshot(Base):
@@ -57,37 +55,22 @@ class ContextSnapshot(Base):
         {"schema": "agent"}
     )
 
-    id = Column(UUID(as_uuid=True), primary_key=True, default=func.gen_random_uuid())
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     symbol = Column(String(20), nullable=False)
     exchange = Column(String(10), nullable=False)
-    timestamp = Column(TIMESTAMP(timezone=True), nullable=False)
+    timestamp = Column(DateTime, nullable=False)
     timeframe = Column(String(10), nullable=False, default="1d")
-
-    # Compressed key metrics
-    key_metrics = Column(JSONB, nullable=False)
-
-    # Market state summary
+    key_metrics = Column(Text, nullable=False)  # JSON stored as text
     market_state = Column(Text)
     risk_state = Column(Text)
-
-    # Technical signals
-    technical_signals = Column(JSONB)
-
-    # Embedding for semantic search (pgvector)
-    # Note: pgvector column type needs custom registration
-    # embedding = Column(Vector(768))
-    embedding = Column(Numeric)  # Placeholder, actual vector handled separately
-    embedding_quantized = Column(Numeric)  # int8 quantized version
-
-    # Data quality indicators
+    technical_signals = Column(Text)  # JSON stored as text
+    embedding = Column(Text)  # Vector stored as JSON text
+    embedding_quantized = Column(Text)
     data_quality_score = Column(Float)
-
-    # Metadata
     compression_ratio = Column(Float)
     original_size_bytes = Column(Integer)
     compressed_size_bytes = Column(Integer)
-
-    created_at = Column(TIMESTAMP(timezone=True), default=func.now())
+    created_at = Column(DateTime, default=func.now)
 
 
 class Decision(Base):
@@ -100,54 +83,38 @@ class Decision(Base):
         {"schema": "agent"}
     )
 
-    id = Column(UUID(as_uuid=True), primary_key=True, default=func.gen_random_uuid())
-    strategy_id = Column(UUID(as_uuid=True), nullable=False)
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    strategy_id = Column(String(36), nullable=False)
     strategy_name = Column(String(100), nullable=False)
     symbol = Column(String(20), nullable=False)
     exchange = Column(String(10), nullable=False)
-    timestamp = Column(TIMESTAMP(timezone=True), nullable=False)
-
-    # Decision output
-    action = Column(String(20), nullable=False)  # buy, sell, hold
-    quantity = Column(Integer)  # Must be multiple of 100 for A-shares
+    timestamp = Column(DateTime, nullable=False)
+    action = Column(String(20), nullable=False)
+    quantity = Column(Integer)
     price_limit = Column(Numeric(12, 4))
     confidence = Column(Float, nullable=False)
     stop_loss = Column(Numeric(12, 4))
     take_profit = Column(Numeric(12, 4))
-
-    # Reasoning
     reasoning = Column(Text, nullable=False)
     market_regime = Column(String(30))
     regime_confidence = Column(Float)
-
-    # Adjustments breakdown
-    adjustments = Column(JSONB)
-
-    # Contributing strategies (for ensemble decisions)
-    contributing_strategies = Column(JSONB)
-
-    # Execution status
+    adjustments = Column(Text)  # JSON stored as text
+    contributing_strategies = Column(Text)  # JSON stored as text
     execution_status = Column(String(20), default="pending")
     execution_price = Column(Numeric(12, 4))
-    execution_timestamp = Column(TIMESTAMP(timezone=True))
-    execution_result = Column(JSONB)
-
-    # Integrity and traceability
+    execution_timestamp = Column(DateTime)
+    execution_result = Column(Text)  # JSON stored as text
     checksum = Column(String(64), nullable=False)
     input_hash = Column(String(64))
     output_hash = Column(String(64))
-
-    # Metadata
     model_version = Column(String(50), nullable=False)
     prompt_version = Column(String(20), ForeignKey("agent.prompt_versions.version"))
     temperature = Column(Float, default=0)
     seed = Column(Integer, default=42)
     inference_time_ms = Column(Integer)
+    created_at = Column(DateTime, default=func.now)
+    updated_at = Column(DateTime, default=func.now, onupdate=func.now)
 
-    created_at = Column(TIMESTAMP(timezone=True), default=func.now())
-    updated_at = Column(TIMESTAMP(timezone=True), default=func.now(), onupdate=func.now())
-
-    # Relationships
     events = relationship("DecisionEvent", back_populates="decision", cascade="all, delete-orphan")
     audit_logs = relationship("DecisionAuditLog", back_populates="decision", cascade="all, delete-orphan")
     lineage = relationship("DecisionLineage", back_populates="decision", uselist=False,
@@ -161,15 +128,14 @@ class DecisionEvent(Base):
     __tablename__ = "decision_events"
     __table_args__ = {"schema": "agent"}
 
-    id = Column(UUID(as_uuid=True), primary_key=True, default=func.gen_random_uuid())
-    decision_id = Column(UUID(as_uuid=True), ForeignKey("agent.decisions.id", ondelete="CASCADE"),
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    decision_id = Column(String(36), ForeignKey("agent.decisions.id", ondelete="CASCADE"),
                         nullable=False)
     event_type = Column(String(30), nullable=False)
     event_phase = Column(String(30))
-    payload = Column(JSONB, nullable=False)
-    timestamp = Column(TIMESTAMP(timezone=True), default=func.now())
+    payload = Column(Text, nullable=False)  # JSON stored as text
+    timestamp = Column(DateTime, default=func.now)
 
-    # Relationships
     decision = relationship("Decision", back_populates="events")
 
 
@@ -179,18 +145,17 @@ class DecisionAuditLog(Base):
     __table_args__ = {"schema": "agent"}
 
     sequence_num = Column(BigInteger, primary_key=True, autoincrement=True)
-    decision_id = Column(UUID(as_uuid=True), ForeignKey("agent.decisions.id", ondelete="CASCADE"),
+    decision_id = Column(String(36), ForeignKey("agent.decisions.id", ondelete="CASCADE"),
                         nullable=False)
     action = Column(String(20), nullable=False)
-    previous_state = Column(JSONB)
-    new_state = Column(JSONB, nullable=False)
+    previous_state = Column(Text)  # JSON stored as text
+    new_state = Column(Text, nullable=False)  # JSON stored as text
     merkle_root = Column(String(64))
-    proof_path = Column(JSONB)
+    proof_path = Column(Text)  # JSON stored as text
     signature = Column(String(256))
-    timestamp = Column(TIMESTAMP(timezone=True), default=func.now())
+    timestamp = Column(DateTime, default=func.now)
     created_by = Column(String(100), default="system")
 
-    # Relationships
     decision = relationship("Decision", back_populates="audit_logs")
 
 
@@ -202,36 +167,24 @@ class DecisionLineage(Base):
         {"schema": "agent"}
     )
 
-    id = Column(UUID(as_uuid=True), primary_key=True, default=func.gen_random_uuid())
-    decision_id = Column(UUID(as_uuid=True), ForeignKey("agent.decisions.id", ondelete="CASCADE"),
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    decision_id = Column(String(36), ForeignKey("agent.decisions.id", ondelete="CASCADE"),
                         nullable=False)
-
-    # Input traceability
-    input_features = Column(JSONB, nullable=False)
+    input_features = Column(Text, nullable=False)  # JSON stored as text
     feature_hash = Column(String(64), nullable=False)
-
-    # Model traceability
     model_id = Column(String(50), nullable=False)
     model_version = Column(String(20), nullable=False)
     model_config_hash = Column(String(64))
-
-    # Inference traceability
-    inference_timestamp = Column(TIMESTAMP(timezone=True), nullable=False)
+    inference_timestamp = Column(DateTime, nullable=False)
     inference_duration_ms = Column(Integer, nullable=False)
     hardware_id = Column(String(50))
-
-    # Output verification
     output_hash = Column(String(64), nullable=False)
-    confidence_intervals = Column(JSONB)
-
-    # Reproduction verification
+    confidence_intervals = Column(Text)  # JSON stored as text
     reproduction_verified = Column(Boolean, default=False)
-    reproduction_timestamp = Column(TIMESTAMP(timezone=True))
+    reproduction_timestamp = Column(DateTime)
     reproduction_hash_match = Column(Boolean)
+    created_at = Column(DateTime, default=func.now)
 
-    created_at = Column(TIMESTAMP(timezone=True), default=func.now())
-
-    # Relationships
     decision = relationship("Decision", back_populates="lineage")
 
 
@@ -245,16 +198,15 @@ class ConsistencyMetric(Base):
         {"schema": "agent"}
     )
 
-    id = Column(UUID(as_uuid=True), primary_key=True, default=func.gen_random_uuid())
-    decision_id = Column(UUID(as_uuid=True), ForeignKey("agent.decisions.id", ondelete="CASCADE"),
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    decision_id = Column(String(36), ForeignKey("agent.decisions.id", ondelete="CASCADE"),
                         nullable=False)
     consensus_score = Column(Float)
     reproducibility_hash = Column(String(64))
-    validation_stages_passed = Column(JSONB)  # [1, 2, 3, 4] for schema, rules, confidence, consensus
+    validation_stages_passed = Column(Text)  # JSON stored as text
     is_reproducible = Column(Boolean, default=False)
     reproduction_attempts = Column(Integer, default=0)
-    last_verification_at = Column(TIMESTAMP(timezone=True))
-    created_at = Column(TIMESTAMP(timezone=True), default=func.now())
+    last_verification_at = Column(DateTime)
+    created_at = Column(DateTime, default=func.now)
 
-    # Relationships
     decision = relationship("Decision", back_populates="consistency")

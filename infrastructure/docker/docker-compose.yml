@@ -1,24 +1,24 @@
 services:
-  postgres:
-    image: timescale/timescaledb:latest-pg16
-    container_name: quant-postgres
+  mysql:
+    image: mysql:8.4
+    container_name: quant-mysql
     environment:
-      POSTGRES_USER: quant
-      POSTGRES_PASSWORD: quant_password
-      POSTGRES_DB: quant_platform
+      MYSQL_ROOT_PASSWORD: mysql_root_password
+      MYSQL_USER: quant
+      MYSQL_PASSWORD: quant_password
+      MYSQL_DATABASE: quant_platform
     ports:
-      - "5432:5432"
+      - "3306:3306"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - mysql_data:/var/lib/mysql
       - ./init-db:/docker-entrypoint-initdb.d
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U quant -d quant_platform"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "quant", "-pquant_password"]
       interval: 10s
       timeout: 5s
       retries: 5
     networks:
       - quant-network
-    command: ["postgres", "-c", "shared_preload_libraries=timescaledb"]
 
   redis:
     image: redis:7-alpine
@@ -36,16 +36,15 @@ services:
     networks:
       - quant-network
 
-  pgadmin:
-    image: dpage/pgadmin4:latest
-    container_name: quant-pgadmin
+  adminer:
+    image: adminer:latest
+    container_name: quant-adminer
     environment:
-      PGADMIN_DEFAULT_EMAIL: admin@quant.com
-      PGADMIN_DEFAULT_PASSWORD: admin
+      ADMINER_DEFAULT_SERVER: mysql
     ports:
-      - "5050:80"
+      - "5050:8080"
     depends_on:
-      - postgres
+      - mysql
     networks:
       - quant-network
 
@@ -56,11 +55,11 @@ services:
       dockerfile: Dockerfile
     container_name: quant-decision-logger
     environment:
-      DATABASE_URL: postgresql+asyncpg://quant:quant_password@postgres:5432/quant_platform
+      DATABASE_URL: mysql+aiomysql://quant:quant_password@mysql:3306/quant_platform
       REDIS_URL: redis://redis:6379/3
       LOG_LEVEL: INFO
     depends_on:
-      postgres:
+      mysql:
         condition: service_healthy
       redis:
         condition: service_healthy
@@ -76,11 +75,11 @@ services:
       dockerfile: Dockerfile
     container_name: quant-api-gateway
     environment:
-      DATABASE_URL: postgresql://quant:quant_password@postgres:5432/quant_platform
+      DATABASE_URL: mysql+aiomysql://quant:quant_password@mysql:3306/quant_platform
       REDIS_URL: redis://redis:6379
       LOG_LEVEL: INFO
     depends_on:
-      postgres:
+      mysql:
         condition: service_healthy
       redis:
         condition: service_healthy
@@ -96,11 +95,11 @@ services:
       dockerfile: Dockerfile
     container_name: quant-market-data
     environment:
-      DATABASE_URL: postgresql://quant:quant_password@postgres:5432/quant_platform
+      DATABASE_URL: mysql+aiomysql://quant:quant_password@mysql:3306/quant_platform
       REDIS_URL: redis://redis:6379/1
       LOG_LEVEL: INFO
     depends_on:
-      postgres:
+      mysql:
         condition: service_healthy
       redis:
         condition: service_healthy
@@ -116,11 +115,11 @@ services:
       dockerfile: Dockerfile
     container_name: quant-backtest
     environment:
-      DATABASE_URL: postgresql://quant:quant_password@postgres:5432/quant_platform
+      DATABASE_URL: mysql+aiomysql://quant:quant_password@mysql:3306/quant_platform
       REDIS_URL: redis://redis:6379/2
       LOG_LEVEL: INFO
     depends_on:
-      postgres:
+      mysql:
         condition: service_healthy
       redis:
         condition: service_healthy
@@ -136,11 +135,11 @@ services:
       dockerfile: Dockerfile
     container_name: quant-order-execution
     environment:
-      DATABASE_URL: postgresql://quant:quant_password@postgres:5432/quant_platform
+      DATABASE_URL: mysql+aiomysql://quant:quant_password@mysql:3306/quant_platform
       REDIS_URL: redis://redis:6379/4
       LOG_LEVEL: INFO
     depends_on:
-      postgres:
+      mysql:
         condition: service_healthy
       redis:
         condition: service_healthy
@@ -156,11 +155,11 @@ services:
       dockerfile: Dockerfile
     container_name: quant-risk-management
     environment:
-      DATABASE_URL: postgresql://quant:quant_password@postgres:5432/quant_platform
+      DATABASE_URL: mysql+aiomysql://quant:quant_password@mysql:3306/quant_platform
       REDIS_URL: redis://redis:6379/5
       LOG_LEVEL: INFO
     depends_on:
-      postgres:
+      mysql:
         condition: service_healthy
       redis:
         condition: service_healthy
@@ -177,10 +176,10 @@ services:
     container_name: quant-worker
     environment:
       CELERY_BROKER_URL: redis://redis:6379/0
-      DATABASE_URL: postgresql://quant:quant_password@postgres:5432/quant_platform
+      DATABASE_URL: mysql+aiomysql://quant:quant_password@mysql:3306/quant_platform
       LOG_LEVEL: INFO
     depends_on:
-      postgres:
+      mysql:
         condition: service_healthy
       redis:
         condition: service_healthy
@@ -188,7 +187,7 @@ services:
       - quant-network
 
 volumes:
-  postgres_data:
+  mysql_data:
     driver: local
   redis_data:
     driver: local

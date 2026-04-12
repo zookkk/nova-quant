@@ -11,7 +11,7 @@ class Settings(BaseSettings):
     debug: bool = False
 
     # Database
-    database_url: str = "postgresql+asyncpg://quant:quant_password@localhost:5432/quant_platform"
+    database_url: str = "mysql+aiomysql://quant:quant_password@localhost:3306/quant_platform"
 
     # Redis
     redis_url: str = "redis://localhost:6379/3"

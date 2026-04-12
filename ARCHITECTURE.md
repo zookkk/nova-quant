@@ -22,6 +22,15 @@ quant-platform/
 ├── .planning/
 │   ├── 09-agent-decision-logging/
 │   │   └── PLAN.md # PLAN.md — 文档
+│   ├── phases/
+│   │   ├── mysql-migration/
+│   │   │   ├── 01-01-PLAN.md # 01-01-PLAN.md — 文档
+│   │   │   ├── 01-02-PLAN.md # 01-02-PLAN.md — 文档
+│   │   │   ├── 01-03-PLAN.md # 01-03-PLAN.md — 文档
+│   │   │   ├── 01-04-PLAN.md # 01-04-PLAN.md — 文档
+│   │   │   └── 01-05-PLAN.md # 01-05-PLAN.md — 文档
+│   │   ├── 1.plan.md # 1.plan.md — 文档
+│   │   └── 2.plan.md # 2.plan.md — 文档
 │   ├── research/
 │   │   └── tech-stack-research.md # tech-stack-research.md — 文档
 │   ├── 01-infrastructure-setup-PLAN.md # 01-infrastructure-setup-PLAN.md — 文档
@@ -52,7 +61,8 @@ quant-platform/
 │   │   │   ├── App.css # App.css — 样式文件
 │   │   │   ├── App.tsx # App.tsx — React 组件
 │   │   │   ├── index.css # index.css — 样式文件
-│   │   │   └── main.tsx # main.tsx — React 组件
+│   │   │   ├── main.tsx # main.tsx — React 组件
+│   │   │   └── theme.ts # theme.ts — TypeScript 模块
 │   │   ├── .gitignore # Git 忽略规则
 │   │   ├── eslint.config.js # eslint.config.js
 │   │   ├── index.html # index.html — HTML 模板
@@ -63,11 +73,15 @@ quant-platform/
 │   │   ├── tsconfig.json # tsconfig.json — 配置文件
 │   │   ├── tsconfig.node.json # tsconfig.node.json — 配置文件
 │   │   └── vite.config.ts # vite.config.ts — TypeScript 模块
+│   ├── package-lock.json # package-lock.json — 配置文件
 │   └── package.json # 根 monorepo 配置，workspace 脚本和共享依赖
 ├── infrastructure/
 │   └── docker/
 │       ├── .init-db/
 │       ├── init-db/
+│       │   ├── 00-mysql-init.sql # 00-mysql-init.sql — SQL 脚本
+│       │   ├── 01-market-data-mysql.sql # 01-market-data-mysql.sql — SQL 脚本
+│       │   ├── 02-agent-decisions-mysql.sql # 02-agent-decisions-mysql.sql — SQL 脚本
 │       │   ├── 02-market-data-extensions.sql # 02-market-data-extensions.sql — SQL 脚本
 │       │   ├── 09-agent-decision-logging.sql # 09-agent-decision-logging.sql — SQL 脚本
 │       │   └── init.sql # init.sql — SQL 脚本

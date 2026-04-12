@@ -8,11 +8,11 @@ class MarketDataSettings(BaseSettings):
     TUSHARE_TOKEN: str = ""
 
     # Database
-    POSTGRES_USER: str = "quant"
-    POSTGRES_PASSWORD: str = "quant_password"
-    POSTGRES_HOST: str = "localhost"
-    POSTGRES_PORT: int = 5432
-    POSTGRES_DB: str = "quant_platform"
+    MYSQL_USER: str = "quant"
+    MYSQL_PASSWORD: str = "quant_password"
+    MYSQL_HOST: str = "localhost"
+    MYSQL_PORT: int = 3306
+    MYSQL_DB: str = "quant_platform"
 
     # Redis
     REDIS_HOST: str = "localhost"
@@ -32,11 +32,11 @@ class MarketDataSettings(BaseSettings):
 
     @property
     def database_url(self) -> str:
-        return f"postgresql://{self.POSTGRES_USER}:{self.POSTGRES_PASSWORD}@{self.POSTGRES_HOST}:{self.POSTGRES_PORT}/{self.POSTGRES_DB}"
+        return f"mysql+aiomysql://{self.MYSQL_USER}:{self.MYSQL_PASSWORD}@{self.MYSQL_HOST}:{self.MYSQL_PORT}/{self.MYSQL_DB}"
 
     @property
-    def async_database_url(self) -> str:
-        return f"postgresql+asyncpg://{self.POSTGRES_USER}:{self.POSTGRES_PASSWORD}@{self.POSTGRES_HOST}:{self.POSTGRES_PORT}/{self.POSTGRES_DB}"
+    def sync_database_url(self) -> str:
+        return f"mysql+pymysql://{self.MYSQL_USER}:{self.MYSQL_PASSWORD}@{self.MYSQL_HOST}:{self.MYSQL_PORT}/{self.MYSQL_DB}"
 
     class Config:
         env_file = ".env"
