@@ -373,7 +373,7 @@ class ConfidenceAdjuster:
         Args:
             signal: Original strategy signal
             regime: Detected market regime
-            market_context: Market context data
+            market_context: Market context data (may include kg_signals)
 
         Returns:
             FinalSignal with adjusted confidence and quantity
@@ -395,6 +395,10 @@ class ConfidenceAdjuster:
         # Signal strength adjustment
         signal_strength_factor = self._signal_strength_adjustment(signal)
         adjustments["signal_strength"] = signal_strength_factor
+
+        # KG signal agreement adjustment (NEW)
+        kg_factor = self._kg_signal_agreement(signal, market_context)
+        adjustments["kg_agreement"] = kg_factor
 
         # Calculate total adjustment
         total_adjustment = 1.0
@@ -479,6 +483,82 @@ class ConfidenceAdjuster:
         max_quantity = int(balance * self.config.max_position_pct / price / 100) * 100
 
         return min(quantity, max_quantity)
+
+    def _kg_signal_agreement(self, signal: StrategySignal,
+                            context: Dict) -> float:
+        """Adjust confidence based on KG signal agreement (NEW)"""
+        kg_signals = context.get("kg_signals")
+        gnn_signals = context.get("gnn_signals")
+
+        if not kg_signals and not gnn_signals:
+            return 1.0  # No KG data, no adjustment
+
+        # Map signal actions to compare with KG signals
+        action_map = {"buy": "BUY", "sell": "SELL", "hold": "HOLD"}
+        signal_kg = action_map.get(signal.action, "HOLD")
+
+        agreement_score = 0.0
+        weight_total = 0.0
+
+        # Check KG composite signal agreement
+        if kg_signals and kg_signals.get("composite_signal"):
+            composite = kg_signals["composite_signal"]
+            kg_action = composite.get("signal", "HOLD")
+            kg_score = composite.get("score", 0.5)
+
+            if kg_action == signal_kg:
+                # Agreement: boost confidence proportionally to KG confidence
+                agreement_score += kg_score * 0.35  # 35% weight for composite
+            elif kg_action != "HOLD" and signal_kg != "HOLD":
+                # Disagreement: reduce confidence
+                agreement_score -= (1 - kg_score) * 0.20  # 20% penalty
+            weight_total += 0.35
+
+        # Check GNN signal agreement
+        if gnn_signals and gnn_signals.get("signal"):
+            gnn_action = gnn_signals["signal"]
+            gnn_score = gnn_signals.get("score", 0.5)
+
+            if gnn_action == signal_kg:
+                agreement_score += gnn_score * 0.30  # 30% weight for GNN
+            elif gnn_action != "HOLD" and signal_kg != "HOLD":
+                agreement_score -= (1 - gnn_score) * 0.15  # 15% penalty
+            weight_total += 0.30
+
+        # Check KG event sentiment agreement
+        if kg_signals and kg_signals.get("event_sentiment_signal"):
+            event_sig = kg_signals["event_sentiment_signal"]
+            event_action = event_sig.get("signal", "HOLD")
+            event_score = event_sig.get("score", 0.5)
+
+            if event_action == signal_kg:
+                agreement_score += event_score * 0.20  # 20% weight
+            elif event_action != "HOLD" and signal_kg != "HOLD":
+                agreement_score -= (1 - event_score) * 0.10
+            weight_total += 0.20
+
+        # Check KG industry signal agreement
+        if kg_signals and kg_signals.get("industry_signal"):
+            ind_sig = kg_signals["industry_signal"]
+            ind_action = ind_sig.get("signal", "HOLD")
+            ind_score = ind_sig.get("score", 0.5)
+
+            if ind_action == signal_kg:
+                agreement_score += ind_score * 0.15  # 15% weight
+            elif ind_action != "HOLD" and signal_kg != "HOLD":
+                agreement_score -= (1 - ind_score) * 0.10
+            weight_total += 0.15
+
+        if weight_total == 0:
+            return 1.0
+
+        # Convert agreement score to adjustment factor
+        # Range: -0.5 to +0.5 -> factor 0.8 to 1.2
+        normalized = agreement_score / weight_total
+        factor = 1.0 + normalized
+
+        # Clamp to reasonable range
+        return max(0.8, min(1.2, factor))
 
 
 # ============================================

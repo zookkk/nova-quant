@@ -16,6 +16,18 @@ export interface Decision {
   created_at: string;
   adjustments?: Record<string, number>;
   events?: DecisionEvent[];
+  // KG Bridge signals (NEW)
+  kg_signals?: KGSignals;
+  kg_agreement_score?: number;
+}
+
+export interface KGSignals {
+  composite_signal?: { signal: string; score: number };
+  event_sentiment_signal?: { signal: string; score: number; event_count: number };
+  industry_signal?: { signal: string; score: number; peer_count: number };
+  chain_reaction_signal?: { signal: string; score: number; related_industries: number };
+  macro_sensitivity_signal?: { signal: string; sensitivity: string };
+  gnn_signal?: { signal: string; score: number; probabilities?: { BUY: number; HOLD: number; SELL: number } };
 }
 
 export interface DecisionEvent {

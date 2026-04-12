@@ -7,6 +7,39 @@ interface DecisionDetailPanelProps {
   onClose: () => void;
 }
 
+const getSignalColor = (signal?: string): string => {
+  if (!signal) return '#6b7280';
+  const s = signal.toUpperCase();
+  if (s === 'BUY') return '#22c55e';
+  if (s === 'SELL') return '#ef4444';
+  if (s === 'HOLD') return '#f59e0b';
+  return '#6b7280';
+};
+
+const getSignalLabel = (signal?: string): string => {
+  if (!signal) return '-';
+  const s = signal.toUpperCase();
+  if (s === 'BUY') return '买入';
+  if (s === 'SELL') return '卖出';
+  if (s === 'HOLD') return '持有';
+  return signal;
+};
+
+const KGSIgnalBadge: React.FC<{ signal?: string; score?: number; label: string }> = ({ signal, score, label }) => (
+  <div className="kg-signal-item">
+    <span className="kg-signal-label">{label}</span>
+    <span
+      className="kg-signal-value"
+      style={{ color: getSignalColor(signal) }}
+    >
+      {getSignalLabel(signal)}
+    </span>
+    {score !== undefined && (
+      <span className="kg-signal-score">{(score * 100).toFixed(0)}%</span>
+    )}
+  </div>
+);
+
 export const DecisionDetailPanel: React.FC<DecisionDetailPanelProps> = ({
   decision,
   onClose
@@ -116,6 +149,66 @@ export const DecisionDetailPanel: React.FC<DecisionDetailPanelProps> = ({
                 </div>
               )}
             </div>
+          </section>
+        )}
+
+        {/* KG Bridge Signals (NEW) */}
+        {decision.kg_signals && (
+          <section className="detail-section">
+            <h4>知识图谱信号</h4>
+            <div className="kg-signals-grid">
+              <KGSIgnalBadge
+                label="综合信号"
+                signal={decision.kg_signals.composite_signal?.signal}
+                score={decision.kg_signals.composite_signal?.score}
+              />
+              <KGSIgnalBadge
+                label="事件情感"
+                signal={decision.kg_signals.event_sentiment_signal?.signal}
+                score={decision.kg_signals.event_sentiment_signal?.score}
+              />
+              <KGSIgnalBadge
+                label="行业信号"
+                signal={decision.kg_signals.industry_signal?.signal}
+                score={decision.kg_signals.industry_signal?.score}
+              />
+              <KGSIgnalBadge
+                label="产业链传导"
+                signal={decision.kg_signals.chain_reaction_signal?.signal}
+                score={decision.kg_signals.chain_reaction_signal?.score}
+              />
+              {decision.kg_signals.macro_sensitivity_signal && (
+                <div className="kg-signal-item">
+                  <span className="kg-signal-label">宏观敏感度</span>
+                  <span className="kg-signal-value">{decision.kg_signals.macro_sensitivity_signal.sensitivity}</span>
+                </div>
+              )}
+              {decision.kg_signals.gnn_signal && (
+                <>
+                  <KGSIgnalBadge
+                    label="GNN信号"
+                    signal={decision.kg_signals.gnn_signal.signal}
+                    score={decision.kg_signals.gnn_signal.score}
+                  />
+                  {decision.kg_signals.gnn_signal.probabilities && (
+                    <div className="kg-signal-item kg-probabilities">
+                      <span className="kg-signal-label">概率分布</span>
+                      <span className="kg-prob-values">
+                        BUY: {(decision.kg_signals.gnn_signal.probabilities.BUY * 100).toFixed(0)}%
+                        HOLD: {(decision.kg_signals.gnn_signal.probabilities.HOLD * 100).toFixed(0)}%
+                        SELL: {(decision.kg_signals.gnn_signal.probabilities.SELL * 100).toFixed(0)}%
+                      </span>
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+            {decision.kg_agreement_score !== undefined && (
+              <div className="kg-agreement">
+                <span className="label">KG一致度</span>
+                <span className="value">{(decision.kg_agreement_score * 100).toFixed(0)}%</span>
+              </div>
+            )}
           </section>
         )}
 

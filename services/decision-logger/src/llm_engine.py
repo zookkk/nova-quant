@@ -82,6 +82,9 @@ PROMPT_TEMPLATES = {
 ## 历史相似场景（{similar_count}个）
 {historical_similar}
 
+## 知识图谱信号
+{kg_signals_section}
+
 ## 决策要求
 - 温度：0（确定性）
 - 模型版本：{model_version}
@@ -295,6 +298,9 @@ class LLMEngine:
             for s in context.similar_scenarios
         ])
 
+        # Format KG signals (NEW)
+        kg_str = self._format_kg_signals(context)
+
         return template.format(
             symbol=context.symbol,
             current_price=context.current_price,
@@ -306,9 +312,44 @@ class LLMEngine:
             risk_metrics=risk_str,
             similar_count=len(context.similar_scenarios),
             historical_similar=similar_str,
+            kg_signals_section=kg_str,
             model_version=self.model,
             prompt_version=prompt_version
         )
+
+    def _format_kg_signals(self, context: MarketContext) -> str:
+        """Format KG signals for LLM prompt"""
+        lines = []
+
+        if context.kg_signals:
+            kg = context.kg_signals
+            if kg.get("composite_signal"):
+                cs = kg["composite_signal"]
+                lines.append(f"- 综合信号: {cs.get('signal', 'N/A')} (置信度: {cs.get('score', 0):.2f})")
+            if kg.get("event_sentiment_signal"):
+                es = kg["event_sentiment_signal"]
+                lines.append(f"- 事件情感: {es.get('signal', 'N/A')} (事件数: {es.get('event_count', 0)})")
+            if kg.get("industry_signal"):
+                ins = kg["industry_signal"]
+                lines.append(f"- 行业信号: {ins.get('signal', 'N/A')} (同行数: {ins.get('peer_count', 0)})")
+            if kg.get("chain_reaction_signal"):
+                cr = kg["chain_reaction_signal"]
+                lines.append(f"- 产业链传导: {cr.get('signal', 'N/A')} (相关行业: {cr.get('related_industries', 0)})")
+            if kg.get("macro_sensitivity_signal"):
+                ms = kg["macro_sensitivity_signal"]
+                lines.append(f"- 宏观敏感度: {ms.get('sensitivity', 'N/A')}")
+
+        if context.gnn_signals:
+            gnn = context.gnn_signals
+            lines.append(f"- GNN信号: {gnn.get('signal', 'N/A')} (置信度: {gnn.get('score', 0):.2f})")
+            if gnn.get("probabilities"):
+                probs = gnn["probabilities"]
+                lines.append(f"  概率分布: BUY={probs.get('BUY', 0):.2f} HOLD={probs.get('HOLD', 0):.2f} SELL={probs.get('SELL', 0):.2f}")
+
+        if not lines:
+            return "- 暂无知识图谱信号"
+
+        return "\n".join(lines)
 
     async def _call_llm(self, system_prompt: str, user_prompt: str,
                        temperature: float = 0, seed: int = 42,

@@ -11,6 +11,7 @@ from .routes.websocket_agent import router as websocket_agent_router
 from .routes.backtest import router as backtest_router
 from .routes.trading import router as trading_router
 from .routes.risk_management import router as risk_management_router
+from .routes.kg_bridge_proxy import router as kg_bridge_proxy_router
 
 
 @asynccontextmanager
@@ -46,6 +47,7 @@ app.include_router(websocket_agent_router, tags=["agent"])
 app.include_router(backtest_router, tags=["backtest"])
 app.include_router(trading_router, tags=["trading"])
 app.include_router(risk_management_router, tags=["risk-management"])
+app.include_router(kg_bridge_proxy_router, tags=["kg-bridge"])
 
 
 @app.get("/")

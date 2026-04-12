@@ -4,6 +4,7 @@ Collects and compresses market data for AI Agent decision-making
 """
 import hashlib
 import json
+import logging
 import zlib
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
@@ -16,6 +17,8 @@ from sqlalchemy import select, func, desc
 
 from .models import ContextSnapshot, OHLCV, Decision
 from .config import settings
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -47,6 +50,11 @@ class MarketContext:
 
     # Data quality
     data_quality_score: float = 1.0
+
+    # KG Bridge signals (NEW)
+    kg_signals: Optional[Dict[str, Any]] = None
+    gnn_signals: Optional[Dict[str, Any]] = None
+    stock_context: Optional[Dict[str, Any]] = None
 
 
 @dataclass
@@ -108,6 +116,11 @@ class ContextCollector:
         # Calculate data quality score
         data_quality_score = self._calculate_data_quality(ohlcv_data)
 
+        # Fetch KG Bridge signals (NEW)
+        kg_signals = await self._fetch_kg_signals(symbol)
+        gnn_signals = await self._fetch_gnn_signals(symbol)
+        stock_context = await self._fetch_stock_context(symbol)
+
         return MarketContext(
             symbol=symbol,
             exchange=exchange,
@@ -122,7 +135,10 @@ class ContextCollector:
             position=position,
             risk_metrics=risk_metrics,
             similar_scenarios=similar_scenarios,
-            data_quality_score=data_quality_score
+            data_quality_score=data_quality_score,
+            kg_signals=kg_signals,
+            gnn_signals=gnn_signals,
+            stock_context=stock_context
         )
 
     async def compress(self, context: MarketContext) -> CompressedSnapshot:
@@ -395,3 +411,60 @@ class ContextCollector:
         """Dequantize int8 embedding back to float32"""
         scaled = np.frombuffer(data, dtype=np.int8)
         return scaled.astype(np.float32) / 127.0
+
+    # KG Bridge integration methods (NEW)
+
+    async def _fetch_kg_signals(self, symbol: str) -> Optional[Dict[str, Any]]:
+        """Fetch KG composite signals for a symbol"""
+        try:
+            import httpx
+            kg_bridge_url = getattr(settings, 'KG_BRIDGE_URL', 'http://kg-bridge:8007')
+            async with httpx.AsyncClient(timeout=10.0) as client:
+                response = await client.get(
+                    f"{kg_bridge_url}/api/kg-bridge/signals",
+                    params={"symbol": symbol}
+                )
+                if response.status_code == 200:
+                    data = response.json()
+                    return data.get("signals")
+                else:
+                    logger.warning(f"KG signals fetch failed for {symbol}: {response.status_code}")
+        except Exception as e:
+            logger.warning(f"KG signals fetch error for {symbol}: {e}")
+        return None
+
+    async def _fetch_gnn_signals(self, symbol: str) -> Optional[Dict[str, Any]]:
+        """Fetch GNN signals for a symbol"""
+        try:
+            import httpx
+            kg_bridge_url = getattr(settings, 'KG_BRIDGE_URL', 'http://kg-bridge:8007')
+            async with httpx.AsyncClient(timeout=10.0) as client:
+                response = await client.get(
+                    f"{kg_bridge_url}/api/kg-bridge/gnn/signals",
+                    params={"symbol": symbol}
+                )
+                if response.status_code == 200:
+                    data = response.json()
+                    if isinstance(data, list) and data:
+                        return data[0]
+                    return data
+        except Exception as e:
+            logger.warning(f"GNN signals fetch error for {symbol}: {e}")
+        return None
+
+    async def _fetch_stock_context(self, symbol: str) -> Optional[Dict[str, Any]]:
+        """Fetch stock context from KG Bridge"""
+        try:
+            import httpx
+            kg_bridge_url = getattr(settings, 'KG_BRIDGE_URL', 'http://kg-bridge:8007')
+            async with httpx.AsyncClient(timeout=15.0) as client:
+                response = await client.get(
+                    f"{kg_bridge_url}/api/kg-bridge/stock-context",
+                    params={"symbol": symbol, "hops": 2, "include_events_days": 30}
+                )
+                if response.status_code == 200:
+                    data = response.json()
+                    return data.get("context")
+        except Exception as e:
+            logger.warning(f"Stock context fetch error for {symbol}: {e}")
+        return None

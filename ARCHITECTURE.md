@@ -23,6 +23,11 @@ quant-platform/
 │   ├── 09-agent-decision-logging/
 │   │   └── PLAN.md # PLAN.md — 文档
 │   ├── phases/
+│   │   ├── 10-knowledge-graph/
+│   │   │   ├── DESIGN.md # DESIGN.md — 文档
+│   │   │   ├── PLAN.md # PLAN.md — 文档
+│   │   │   ├── REVIEW.md # REVIEW.md — 文档
+│   │   │   └── SUMMARY.md # SUMMARY.md — 文档
 │   │   ├── mysql-migration/
 │   │   │   ├── 01-01-PLAN.md # 01-01-PLAN.md — 文档
 │   │   │   ├── 01-02-PLAN.md # 01-02-PLAN.md — 文档
@@ -42,6 +47,9 @@ quant-platform/
 │   ├── REQUIREMENTS.md # 详细需求规格
 │   ├── ROADMAP.md # 项目路线图和里程碑
 │   └── STATE.md # 当前项目状态和进度追踪
+├── .vscode/
+│   ├── keybindings.json # keybindings.json — 配置文件
+│   └── settings.json # 项目级 hook 和配置
 ├── docs/
 ├── examples/
 │   └── dual_ma_crossover.py # dual_ma_crossover.py — Python 模块
@@ -77,7 +85,6 @@ quant-platform/
 │   └── package.json # 根 monorepo 配置，workspace 脚本和共享依赖
 ├── infrastructure/
 │   └── docker/
-│       ├── .init-db/
 │       ├── init-db/
 │       │   ├── 00-mysql-init.sql # 00-mysql-init.sql — SQL 脚本
 │       │   ├── 01-market-data-mysql.sql # 01-market-data-mysql.sql — SQL 脚本
@@ -146,6 +153,7 @@ quant-platform/
 │   │   │   ├── context_collector.py # context_collector.py — Python 模块
 │   │   │   ├── database.py # database.py — Python 模块
 │   │   │   ├── decision_logger.py # decision_logger.py — Python 模块
+│   │   │   ├── decision_validator.py # decision_validator.py — Python 模块
 │   │   │   ├── llm_engine.py # llm_engine.py — Python 模块
 │   │   │   ├── main.py # 应用入口
 │   │   │   ├── migrate.py # migrate.py — Python 模块
@@ -153,6 +161,47 @@ quant-platform/
 │   │   ├── tests/
 │   │   ├── .env.example # .env.example
 │   │   ├── DEPLOYMENT.md # 部署说明
+│   │   ├── Dockerfile # Dockerfile
+│   │   └── requirements.txt # requirements.txt — 文本文件
+│   ├── kg-bridge/
+│   │   ├── src/
+│   │   │   ├── repositories/
+│   │   │   ├── routes/
+│   │   │   ├── __init__.py # 包初始化
+│   │   │   ├── causal_verifier.py # causal_verifier.py — Python 模块
+│   │   │   ├── config.py # 配置管理
+│   │   │   ├── confounding_control.py # confounding_control.py — Python 模块
+│   │   │   ├── context_service.py # context_service.py — Python 模块
+│   │   │   ├── gnn_model.py # gnn_model.py — Python 模块
+│   │   │   ├── gnn_signal_generator.py # gnn_signal_generator.py — Python 模块
+│   │   │   ├── gnn_trainer.py # gnn_trainer.py — Python 模块
+│   │   │   ├── graph_analytics.py # graph_analytics.py — Python 模块
+│   │   │   ├── graph_dataset.py # graph_dataset.py — Python 模块
+│   │   │   ├── incremental_updater.py # incremental_updater.py — Python 模块
+│   │   │   ├── llama_index_config.py # llama_index_config.py — Python 模块
+│   │   │   ├── main.py # 应用入口
+│   │   │   ├── rag_search.py # rag_search.py — Python 模块
+│   │   │   ├── signal_generator.py # signal_generator.py — Python 模块
+│   │   │   ├── streaming_service.py # streaming_service.py — Python 模块
+│   │   │   └── websocket_broadcaster.py # websocket_broadcaster.py — Python 模块
+│   │   ├── tests/
+│   │   │   ├── __init__.py # 包初始化
+│   │   │   ├── test_causal.py # test_causal.py — Python 模块
+│   │   │   ├── test_gnn.py # test_gnn.py — Python 模块
+│   │   │   └── test_health.py # test_health.py — Python 模块
+│   │   ├── Dockerfile # Dockerfile
+│   │   └── requirements.txt # requirements.txt — 文本文件
+│   ├── knowledge-graph/
+│   │   ├── src/
+│   │   │   ├── models/
+│   │   │   ├── repositories/
+│   │   │   ├── routes/
+│   │   │   ├── services/
+│   │   │   ├── tasks/
+│   │   │   ├── __init__.py # 包初始化
+│   │   │   ├── config.py # 配置管理
+│   │   │   └── main.py # 应用入口
+│   │   ├── tests/
 │   │   ├── Dockerfile # Dockerfile
 │   │   └── requirements.txt # requirements.txt — 文本文件
 │   ├── market-data/
@@ -187,6 +236,8 @@ quant-platform/
 │   └── worker/
 │       ├── src/
 │       │   ├── __init__.py # 包初始化
+│       │   ├── celery_app.py # celery_app.py — Python 模块
+│       │   ├── config.py # 配置管理
 │       │   └── tasks.py # Celery 任务定义
 │       ├── .env.example # .env.example
 │       ├── Dockerfile # Dockerfile
@@ -194,10 +245,16 @@ quant-platform/
 ├── tests/
 │   ├── e2e/
 │   └── integration/
+│       ├── __init__.py # 包初始化
+│       ├── conftest.py # conftest.py — Python 模块
+│       ├── test_decision_engine_integration.py # test_decision_engine_integration.py — Python 模块
+│       ├── test_end_to_end_pipeline.py # test_end_to_end_pipeline.py — Python 模块
+│       └── test_kg_bridge_integration.py # test_kg_bridge_integration.py — Python 模块
 ├── tools/
 │   ├── cli/
 │   └── scripts/
 ├── .editorconfig # 编辑器统一配置
+├── .env.example # .env.example
 ├── .eslintrc.json # 共享 ESLint 配置（TypeScript/React）
 ├── .gitignore # Git 忽略规则
 ├── .prettierrc # 代码格式化规则
@@ -209,6 +266,7 @@ quant-platform/
 ├── DEPLOYMENT.md # 部署说明
 ├── DOMAIN.md # DOMAIN.md — 文档
 ├── Makefile # Makefile
+├── MYSQL_MIGRATION_SUMMARY.md # MYSQL_MIGRATION_SUMMARY.md — 文档
 ├── package-lock.json # package-lock.json — 配置文件
 ├── package.json # 根 monorepo 配置，workspace 脚本和共享依赖
 ├── pnpm-workspace.yaml # PNPM workspace 定义（apps/、packages/、services/）

@@ -204,3 +204,72 @@
   font-size: var(--text-xs);
   color: var(--color-text-muted);
 }
+
+/* KG Signals Section (NEW) */
+.kg-signals-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.kg-signal-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: var(--radius-md);
+}
+
+.kg-signal-label {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  min-width: 70px;
+}
+
+.kg-signal-value {
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  min-width: 40px;
+}
+
+.kg-signal-score {
+  font-size: var(--text-xs);
+  font-family: var(--font-mono);
+  color: var(--color-text-secondary);
+  margin-left: auto;
+}
+
+.kg-agreement {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-md);
+}
+
+.kg-agreement .label {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.kg-agreement .value {
+  font-size: var(--text-sm);
+  font-family: var(--font-mono);
+  font-weight: var(--font-semibold);
+  color: var(--color-primary);
+}
+
+.kg-probabilities {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.kg-prob-values {
+  font-size: var(--text-xs);
+  font-family: var(--font-mono);
+  color: var(--color-text-secondary);
+  margin-top: var(--space-1);
+}

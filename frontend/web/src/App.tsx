@@ -15,6 +15,8 @@ import {
   Chip,
   useTheme,
   alpha,
+  Tab,
+  Tabs,
 } from '@mui/material'
 import {
   BarChart as ChartIcon,
@@ -23,6 +25,7 @@ import {
   Assessment as AssessmentIcon,
   Security as SecurityIcon,
   Settings as SettingsIcon,
+  AccountTree as GraphIcon,
 } from '@mui/icons-material'
 import type { MarketRegime } from './components/chart/MarketRegimeBadge'
 import { MarketRegimeBadge } from './components/chart/MarketRegimeBadge'
@@ -34,10 +37,12 @@ import { KlineChart } from './components/chart/KlineChart'
 import { Watchlist } from './components/watchlist/Watchlist'
 import { StockSearch } from './components/stock-search/StockSearch'
 import { MarketBoard } from './components/market/MarketBoard'
+import { WatchlistPanel, StockKnowledgeGraph, GlobalKnowledgeGraph } from './components/knowledge-graph'
 import { useMarketData } from './hooks/useMarketData'
 
 type TimeFrame = '1d' | '1w' | '1M' | '3M' | '6M' | '1y' | 'all'
-type ViewMode = 'overview' | 'trade' | 'backtest' | 'risk' | 'agent'
+type ViewMode = 'overview' | 'trade' | 'backtest' | 'risk' | 'agent' | 'graph'
+type GraphTab = 'stock' | 'global'
 type TradingMode = 'simulation' | 'live'
 
 const sampleDecisions: Decision[] = [
@@ -161,6 +166,11 @@ const navItems = [
     label: 'Agent',
     icon: <AIIcon />,
   },
+  {
+    id: 'graph',
+    label: '知识图谱',
+    icon: <GraphIcon />,
+  },
 ]
 
 const timeFrames: TimeFrame[] = ['1d', '1w', '1M', '3M', '6M', '1y', 'all']
@@ -175,6 +185,7 @@ function App() {
   } | null>(null)
   const [timeFrame, setTimeFrame] = useState<TimeFrame>('3M')
   const [activeView, setActiveView] = useState<ViewMode>('overview')
+  const [graphTab, setGraphTab] = useState<GraphTab>('stock')
   const tradingMode: TradingMode = 'simulation'
 
   const { data: ohlcvData, loading, error } = useMarketData(
@@ -636,6 +647,76 @@ function App() {
                   <AgentModule
                     decisions={sampleDecisions}
                   />
+                </Paper>
+              </Grid>
+            )}
+
+            {activeView === 'graph' && (
+              <Grid size={{ xs: 12 }}>
+                <Paper
+                  elevation={0}
+                  sx={{
+                    height: '100%',
+                    overflow: 'hidden',
+                    display: 'flex',
+                    flexDirection: 'column',
+                  }}
+                >
+                  {/* Tab bar */}
+                  <Tabs
+                    value={graphTab}
+                    onChange={(_, v) => setGraphTab(v)}
+                    sx={{ borderBottom: 1, borderColor: 'divider' }}
+                  >
+                    <Tab label="个股图谱" value="stock" />
+                    <Tab label="全局图谱" value="global" />
+                  </Tabs>
+
+                  {/* Tab content */}
+                  <Box sx={{ flex: 1, overflow: 'hidden', display: 'flex' }}>
+                    {graphTab === 'stock' ? (
+                      <>
+                        {/* 左侧自选栏 */}
+                        <Box sx={{ width: 280, flexShrink: 0, borderRight: 1, borderColor: 'divider' }}>
+                          <WatchlistPanel
+                            onStockSelect={(symbol, exchange, name) => {
+                              setSelectedSymbol({ symbol, exchange, name });
+                            }}
+                            selectedSymbol={selectedSymbol?.symbol}
+                          />
+                        </Box>
+                        {/* 右侧个股图谱 */}
+                        <Box sx={{ flex: 1, overflow: 'hidden' }}>
+                          {selectedSymbol ? (
+                            <StockKnowledgeGraph
+                              symbol={selectedSymbol.symbol}
+                              exchange={selectedSymbol.exchange}
+                              name={selectedSymbol.name}
+                              onNodeSelect={(symbol) => {
+                                setSelectedSymbol({ ...selectedSymbol, symbol });
+                              }}
+                            />
+                          ) : (
+                            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%' }}>
+                              <Typography color="text.secondary">
+                                请先从自选栏或搜索栏选择一只股票
+                              </Typography>
+                            </Box>
+                          )}
+                        </Box>
+                      </>
+                    ) : (
+                      /* 全局图谱 */
+                      <Box sx={{ flex: 1, overflow: 'hidden' }}>
+                        <GlobalKnowledgeGraph
+                          onStockSelect={(symbol) => {
+                            handleSymbolSelect(symbol, 'SH', symbol);
+                            setGraphTab('stock');
+                          }}
+                        />
+                      </Box>
+                    )}
+                  </Box>
                 </Paper>
               </Grid>
             )}

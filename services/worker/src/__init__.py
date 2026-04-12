@@ -5,6 +5,9 @@ from .tasks import (
     update_all_daily_data,
     cleanup_old_tick_data,
     sync_trading_calendar,
+    collect_events,
+    collect_macro,
+    full_sync_kg,
 )
 
 __all__ = [
@@ -14,4 +17,7 @@ __all__ = [
     'update_all_daily_data',
     'cleanup_old_tick_data',
     'sync_trading_calendar',
+    'collect_events',
+    'collect_macro',
+    'full_sync_kg',
 ]
